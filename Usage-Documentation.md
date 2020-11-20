@@ -1,0 +1,121 @@
+
+See Advanced Crosshairs for an example of full implementation:
+<https://modworkshop.net/mod/29585>, 
+<https://github.com/offyerrocker/PD2-AdvancedCrosshairs>
+
+*You should try to save and reuse the same ColorPicker menu whenever possible. Let's assume you have a mod with a global called* `MyMod`.
+
+# Usage
+
+`ColorPicker:new(id,parameters,create_cb)`
+
+## `id`: [string] 
+The unique identifier for your menu. Each separate menu created should have a separate id. 
+
+## parameters: [table]
+Detailed creation parameters. There are many options related to custom placement/alignment of menu objects, and you can change just about any of them, but the most important ones are:
+
+### color: [Color]
+The starting Color for the ColorPicker menu to preview/use.
+
+### done_callback: [function(color,palettes,success)]
+This is called whenever you click the ColorPicker menu's "Accept" or "Cancel" buttons, or press the "A", "C", "Escape", or "Enter" keys. 
+#### color: [Color] The newly selected Color.
+#### palettes: [table] The user's palettes. (See palettes, below)
+#### success: if "Accept" was clicked, or if "A" key or "Enter" key was pressed, is true. Else if "Cancel" was clicked, or if "C" key or "Escape" key was pressed, is false.
+
+### changed_callback: [function(color,palettes)]
+This is called whenever you interact with the ColorPicker menu to change the color. (This includes selecting a palette swatch, moving the hue slider, moving the eyedropper, or pasting a color from the clipboard).
+#### color: [Color] The newly selected color.
+#### palettes: [table] the palettes used thus far. (See palettes, below)
+
+### palettes [table]
+Ordered list of numbered Colors. Technically optional, but it's nice to store users' swatches for next time. ColorPicker does not save these values for you- it only returns them. Settings saving should be handled by you, the author of the mod implementing ColorPicker.
+
+## create_cb [function(new_colorpicker_menu)]
+A callback function that is called when the menu is created. The newly created ColorPicker menu is passed as the first and only argument. 
+
+
+# A Note About Delayed Creation
+
+Because ColorPicker creates GUI objects like `Panel`, `Rect`, `Gradient`, `Bitmap`, and `Text`, `managers.gui_data` must be loaded before ColorPicker menus can be created. For this reason, ColorPicker has a delayed creation callback which creates the ColorPicker menu and returns it as soon as the game is loaded ("BaseNetworkSessionOnLoadComplete" Hook).
+It is therefore recommended to supply a "setter" function when creating your menu, and to supply sanity checks when trying to perform actions with your ColorPicker menu.
+
+# Example
+
+```lua
+_G.MyMod = {
+	settings = {
+		color = "ffd700", --json cannot save Color objects, but it can save hex strings, which can themselves be interpreted into Color objects
+		palettes = {
+			"ff0000",
+			"ffff00",
+			"00ff00",
+			"00ffff",
+			"0000ff",
+			"880000",
+			"888800",
+			"008800",
+			"008888",
+			"000088",
+			"ff8800",
+			"88ff00",
+			"00ff88",
+			"0088ff",
+			"8800ff",
+			"884400",
+			"448800",
+			"008844",
+			"004488",
+			"440088",
+			"ffffff",
+			"bbbbbb",
+			"888888",
+			"444444",
+			"000000"
+		}
+	}
+}
+
+function MyMod:set_colorpicker_menu(menu)
+	MyMod._colorpicker = menu
+end
+
+function MyMod:on_successful_color_selection(color,palettes,success)
+	if success then --if "Accept" was clicked, or "Enter" or "A" was pressed, then success is true; if "Cancel" was clicked, or "C" or "Escape" was pressed, then success is false
+		log("Confirmed color " .. color:to_hex())
+		--color is the newly selected color
+		--things like saving color to settings file and showing the color in a preview should be set here
+	end
+	for index,p_color in ipairs(palettes) do 
+		--palettes is always returned as an ordered table of number-indexed colors
+		log("Palette Color #" .. index .. ": " .. p_color:from_hex())
+	end
+	--or saving the palettes to settings file (as hex strings)
+end
+
+function MyMod:on_change_color_selection(color,palettes)
+	log("Changed color " .. color:to_hex())
+	for index,p_color in ipairs(palettes) do 
+		log("Palette Color #" .. index .. ": " .. p_color:from_hex())
+	end
+	--things like showing the color in a preview should be set here
+	--or saving the palettes to settings file (as hex strings)
+end
+
+local colorpicker_data = {
+	color = Color:from_hex(MyMod.settings.color), --this will be the starting color in your ColorPicker menu
+	changed_callback = callback(MyMod,MyMod,"on_change_color_selection"), --this is called whenever you change the color
+	done_callback = callback(MyMod,MyMod,"on_successful_color_selection"), --this is called when you click "Accept" or "Cancel"
+	palettes = MyMod.settings.palettes,
+	
+}
+
+MyMod._colorpicker = MyMod._colorpicker or (ColorPicker and ColorPicker:new("mymod_colorpicker_menu_id",colorpicker_data,callback(MyMod,MyMod,"set_colorpicker_menu")))
+--check for having ColorPicker installed;
+	--if so, create a new ColorPicker menu with
+		--id ["mymod_colorpicker_menu_id"],
+		--parameters [colorpicker_data],
+		--delayed creation callback [MyMod:set_colorpicker_menu(...)] (newly created menu will be passed to this function from ColorPicker as the first argument)
+	
+```
