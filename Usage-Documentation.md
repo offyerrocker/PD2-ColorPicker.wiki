@@ -19,21 +19,21 @@ The unique string identifier for your menu. Each separate menu created should ha
 Detailed creation parameters table. There are many options related to custom placement/alignment of menu objects, and you can change just about any of them, but the most important ones are:
 
 ### parameters.start_color
-The starting Color for the ColorPicker menu to preview/use.
+(Color) The starting Color for the ColorPicker menu to preview/use.
 
 ### parameters.done_callback(Color new_color,table palettes,boolean success)
-This function is called whenever you click the ColorPicker menu's "Accept" or "Cancel" buttons, or press the "A", "C", "Escape", or "Enter" keys. 
+(function) This function is called whenever you click the ColorPicker menu's "Accept" or "Cancel" buttons, or press the "A", "C", "Escape", or "Enter" keys. 
 #### new_color: The newly selected Color.
 #### palettes: An ordered list of the user's palettes. (See [i]palettes[/i], below)
 #### success: if "Accept" was clicked, or if "A" key or "Enter" key was pressed, is true. Else if "Cancel" was clicked, or if "C" key or "Escape" key was pressed, is false.
 
 ### parameters.changed_callback(Color new_color,table palettes)
-This function is called whenever you interact with the ColorPicker menu to change the color. (This includes selecting a palette swatch, moving the hue slider, moving the eyedropper, or pasting a color from the clipboard).
+(function) This function is called whenever you interact with the ColorPicker menu to change the color. (This includes selecting a palette swatch, moving the hue slider, moving the eyedropper, or pasting a color from the clipboard).
 #### new_color: The newly selected color.
 #### palettes: the palettes used thus far. (See [i]palettes[/i], below)
 
 ### palettes
-Ordered table of numbered Colors. Technically optional, but it's nice to store users' swatches for next time. ColorPicker does not save these values for you- it only returns them. Settings saving should be handled by you, the author of the mod which implements ColorPicker.
+(table) Ordered table of numbered Colors. Technically optional, but it's nice to store users' swatches for next time. ColorPicker does not save these values for you- it only returns them. Settings saving should be handled by you, the author of the mod which implements ColorPicker.
 
 ## create_cb(ColorPicker new_colorpicker_menu)
 A callback function that is called when the menu is created. The newly created ColorPicker menu is passed as the first and only argument. 
