@@ -7,38 +7,41 @@ See Advanced Crosshairs for an example of full implementation:
 
 # Usage
 
-`ColorPicker:new(id,parameters,create_cb)`
+Create a ColorPicker instance with:
 
-## `id`: [string] 
-The unique identifier for your menu. Each separate menu created should have a separate id. 
+`ColorPicker:new(string id,table parameters,function create_cb)`
 
-## parameters: [table]
-Detailed creation parameters. There are many options related to custom placement/alignment of menu objects, and you can change just about any of them, but the most important ones are:
 
-### color: [Color]
+## id
+The unique string identifier for your menu. Each separate menu created should have a separate id. This identifier is used to distinguish which menu is in focus (which menu should receive input from the player), so having the same identifier as another ColorPicker menu will cause conflicts. 
+
+## parameters
+Detailed creation parameters table. There are many options related to custom placement/alignment of menu objects, and you can change just about any of them, but the most important ones are:
+
+### parameters.start_color
 The starting Color for the ColorPicker menu to preview/use.
 
-### done_callback: [function(color,palettes,success)]
-This is called whenever you click the ColorPicker menu's "Accept" or "Cancel" buttons, or press the "A", "C", "Escape", or "Enter" keys. 
-#### color: [Color] The newly selected Color.
-#### palettes: [table] The user's palettes. (See palettes, below)
+### parameters.done_callback(Color new_color,table palettes,boolean success)
+This function is called whenever you click the ColorPicker menu's "Accept" or "Cancel" buttons, or press the "A", "C", "Escape", or "Enter" keys. 
+#### new_color: The newly selected Color.
+#### palettes: An ordered list of the user's palettes. (See [i]palettes[/i], below)
 #### success: if "Accept" was clicked, or if "A" key or "Enter" key was pressed, is true. Else if "Cancel" was clicked, or if "C" key or "Escape" key was pressed, is false.
 
-### changed_callback: [function(color,palettes)]
-This is called whenever you interact with the ColorPicker menu to change the color. (This includes selecting a palette swatch, moving the hue slider, moving the eyedropper, or pasting a color from the clipboard).
-#### color: [Color] The newly selected color.
-#### palettes: [table] the palettes used thus far. (See palettes, below)
+### parameters.changed_callback(Color new_color,table palettes)
+This function is called whenever you interact with the ColorPicker menu to change the color. (This includes selecting a palette swatch, moving the hue slider, moving the eyedropper, or pasting a color from the clipboard).
+#### new_color: The newly selected color.
+#### palettes: the palettes used thus far. (See [i]palettes[/i], below)
 
-### palettes [table]
-Ordered list of numbered Colors. Technically optional, but it's nice to store users' swatches for next time. ColorPicker does not save these values for you- it only returns them. Settings saving should be handled by you, the author of the mod implementing ColorPicker.
+### palettes
+Ordered table of numbered Colors. Technically optional, but it's nice to store users' swatches for next time. ColorPicker does not save these values for you- it only returns them. Settings saving should be handled by you, the author of the mod which implements ColorPicker.
 
-## create_cb [function(new_colorpicker_menu)]
+## create_cb(ColorPicker new_colorpicker_menu)
 A callback function that is called when the menu is created. The newly created ColorPicker menu is passed as the first and only argument. 
-
+See "A Note About Delayed Creation" below for an explanation on why this is necessary.
 
 # A Note About Delayed Creation
 
-Because ColorPicker creates GUI objects like `Panel`, `Rect`, `Gradient`, `Bitmap`, and `Text`, `managers.gui_data` must be loaded before ColorPicker menus can be created. For this reason, ColorPicker has a delayed creation callback which creates the ColorPicker menu and returns it as soon as the game is loaded ("BaseNetworkSessionOnLoadComplete" Hook).
+Because ColorPicker creates GUI objects like `Panel`, `Rect`, `Gradient`, `Bitmap`, and `Text` for use in its user interface,`managers.gui_data` must be loaded before ColorPicker menus can be created. For this reason, ColorPicker has a delayed creation callback which creates the ColorPicker menu and returns it as soon as the game is loaded ("BaseNetworkSessionOnLoadComplete" Hook).
 It is therefore recommended to supply a "setter" function when creating your menu, and to supply sanity checks when trying to perform actions with your ColorPicker menu.
 
 # Example
@@ -46,7 +49,7 @@ It is therefore recommended to supply a "setter" function when creating your men
 ```lua
 _G.MyMod = {
 	settings = {
-		color = "ffd700", --json cannot save Color objects, but it can save hex strings, which can themselves be interpreted into Color objects
+		color = "ffd700", --json cannot save Color objects, but it can save primitives like the color hexadecimal strings, which can themselves be interpreted into Color objects
 		palettes = {
 			"ff0000",
 			"ffff00",
@@ -89,7 +92,7 @@ function MyMod:on_successful_color_selection(color,palettes,success)
 	end
 	for index,p_color in ipairs(palettes) do 
 		--palettes is always returned as an ordered table of number-indexed colors
-		log("Palette Color #" .. index .. ": " .. p_color:from_hex())
+		log("Palette Color #" .. index .. ": " .. p_color:to_hex())
 	end
 	--or saving the palettes to settings file (as hex strings)
 end
@@ -97,7 +100,7 @@ end
 function MyMod:on_change_color_selection(color,palettes)
 	log("Changed color " .. color:to_hex())
 	for index,p_color in ipairs(palettes) do 
-		log("Palette Color #" .. index .. ": " .. p_color:from_hex())
+		log("Palette Color #" .. index .. ": " .. p_color:to_hex())
 	end
 	--things like showing the color in a preview should be set here
 	--or saving the palettes to settings file (as hex strings)
