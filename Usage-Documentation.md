@@ -56,8 +56,10 @@ See "Palettes".
 
 If "Accept" was clicked, or if "A" key or "Enter" key was pressed, success is true. Else if "Cancel" was clicked, or if "C" key or "Escape" key was pressed, success is false.
 				
-- `parameters.changed_callback(new_color,palettes,success)`: Function. _(optional)_
-	
+- `parameters.changed_callback(new_color)`: Function. _(optional)_
+
+This is called whenever the selected color changes. This can be called as often as once per frame (such as when the user is dragging the color selection crosshair across the gamut box), so it is recommended to use this to update previews (if you have any) or other lightweight calls.
+
 A more detailed list which includes more advanced parameter options is coming soon.
 
 **create_cb** Function. _(optional)_
