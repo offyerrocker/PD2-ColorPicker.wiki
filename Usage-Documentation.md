@@ -83,11 +83,18 @@ Example:
 # A note about early creation
 
 Because ColorPicker creates GUI objects like `Panel`, `Rect`, `Gradient`, `Bitmap`, and `Text` for use in its user interface, `managers.gui_data` (instantiated from GuiDataManager) must be loaded before ColorPicker menus can be created. 
-Therefore, if you attempt to create a ColorPicker object too early (before these dependency classes are loaded), your ColorPicker object will instead be queued, and your constructor will return nil. 
+Therefore, if you attempt to create a ColorPicker object too early (before these dependency classes are loaded), your ColorPicker object will be created and returned, but it will not be available for use until after these classes are loaded. You can check whether your ColorPicker menu is ready for use by checking the `init_done` variable:
+
+```
+if MyMod._colorpicker and MyMod._colorpicker.init_done then 
+    MyMod._colorpicker:Show()
+end
+```
+
+(Prior to v3, your object will instead be queued, and your constructor will return nil; for these older versions, it was recommended to supply a "setter function" as an argument when creating your menu, and to supply sanity checks when trying to perform actions with your ColorPicker menu, but as of v3 this is no longer necessary.)
 
 Some time after `managers.gui_data` is loaded - specifically, the "BaseNetworkSessionOnLoadComplete" Hook - each queued ColorPicker object is then created, and the callback function (if supplied) is executed, with the newly created ColorPicker object as its sole argument.
 
-It is therefore recommended to supply a "setter function" as an argument when creating your menu, and to supply sanity checks when trying to perform actions with your ColorPicker menu.
 
 # Palettes
 
